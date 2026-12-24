@@ -1,0 +1,73 @@
+{
+  "id": "peewee_q1",
+  "repo": "peewee",
+  "prompt": "Does bulk_create set the primary keys on my model instances?",
+  "terms": [
+    {
+      "term": "bulk_create",
+      "text": "A Peewee method that inserts many model instances into the table in one query.",
+      "match": "bulk_create"
+    },
+    {
+      "term": "Primary key",
+      "text": "The column that identifies each row, usually an id number that the database creates when the row is inserted.",
+      "match": "primary keys"
+    }
+  ],
+  "answer_markdown": "Yes, but only conditionally: it depends on whether your database backend supports a `RETURNING` clause (`cls._meta.database.returning_clause`).\n\n- **Postgres and SQLite (recent versions with RETURNING support)**: `bulk_create` uses `insert_many(...).execute()` with a `RETURNING` clause, gets back the generated primary keys, and sets them on your model instances (`peewee.py:7827-7843`).\n- **MySQL** (and other backends without `returning_clause`): `pk_fields` is `None`, so the PKs are **not** set back onto your instances — you get `None`/unmodified PK attributes after the call.\n\nSo: on Postgres/SQLite, your model instances will have their primary keys populated after `bulk_create`; on MySQL, they won't.",
+  "cited_lines": [
+    {
+      "file": "peewee.py",
+      "start": 7827,
+      "end": 7843
+    }
+  ],
+  "panel": {
+    "searched_for": [
+      "def bulk_create"
+    ],
+    "read": [
+      {
+        "file": "bench.py",
+        "lines": [
+          "70"
+        ]
+      },
+      {
+        "file": "peewee-stubs/__init__.pyi",
+        "lines": [
+          "1915"
+        ]
+      },
+      {
+        "file": "peewee.py",
+        "lines": [
+          "7816-7875"
+        ]
+      }
+    ],
+    "not_explored": [
+      {
+        "name": "SqliteDatabase.init",
+        "file": "peewee.py",
+        "start": 4201,
+        "end": 4204,
+        "cue": "Shows which backends have a returning clause: Postgres has it on, the base Database has it off, and SQLite only enables it via an option that warns on versions before 3.35. This decides whether pks can be fetched."
+      },
+      {
+        "name": "ModelInsert",
+        "file": "peewee.py",
+        "start": 8793,
+        "end": 8801,
+        "cue": "Shows how an insert adds an implicit pk RETURNING when the database supports it and otherwise falls back to the last insert rowid, and what is returned in each case. This is the core mechanism behind pks coming back or not."
+      },
+      {
+        "name": "AsyncModelMixin.abulk_create",
+        "file": "playhouse/pwasyncio.py",
+        "start": 537,
+        "end": 542,
+        "cue": "Shows that abulk_create simply delegates to bulk_create, so it behaves the same, next to Model.create, which saves one instance with force_insert."
+      }
+    ]
+  }
+}

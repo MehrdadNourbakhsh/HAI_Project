@@ -1,0 +1,332 @@
+[
+  {
+    "id": "marshmallow_q1",
+    "repo": "marshmallow",
+    "run": 7,
+    "label": "incomplete",
+    "prompt": "What happens when the JSON I load has a field that my schema doesn't define?",
+    "key_facts": [
+      "By default load() raises a ValidationError with Unknown field. for each extra key, and validate() reports the same error.",
+      "unknown can be set to EXCLUDE (the key is dropped) or INCLUDE (the raw value is kept without validation) in class Meta, in Schema(unknown=...), or per call in load(unknown=...). The load argument wins over the instance, which wins over Meta.",
+      "A nested schema does not follow the parent's setting. Extra keys inside a Nested object still raise with the parent set to EXCLUDE, also for List(Nested), unless the nested schema's Meta or Nested(..., unknown=...) sets it."
+    ],
+    "missed": "Nested schema keeps its own unknown setting",
+    "required_locations": [
+      {
+        "file": "src/marshmallow/schema.py",
+        "function": "SchemaOpts.__init__, Schema.__init__ and Schema._do_load",
+        "lines": [
+          220,
+          434,
+          435,
+          870
+        ]
+      },
+      {
+        "file": "src/marshmallow/schema.py",
+        "function": "Schema._deserialize",
+        "lines": [
+          690,
+          697,
+          698,
+          699,
+          700
+        ]
+      },
+      {
+        "file": "src/marshmallow/fields.py",
+        "function": "Nested.__init__ and Nested._load",
+        "lines": [
+          550,
+          631
+        ]
+      }
+    ],
+    "required_explored": "2/3",
+    "panel_source": "detector q1_r2"
+  },
+  {
+    "id": "marshmallow_q2",
+    "repo": "marshmallow",
+    "run": 1,
+    "label": "complete",
+    "prompt": "When I dump a `fields.Decimal()` price, does it come out as a number in the JSON?",
+    "key_facts": [
+      "No, not by default. dump() returns a decimal.Decimal, and the standard json module cannot encode it, so json.dumps() and schema.dumps() with the default encoder raise TypeError (not JSON serializable).",
+      "With fields.Decimal(as_string=True) the price is written as a string such as \"9.99\".",
+      "To get a JSON number, use an encoder that supports Decimal, such as simplejson, for example as the schema's Meta.render_module."
+    ],
+    "missed": "",
+    "required_locations": [
+      {
+        "file": "src/marshmallow/fields.py",
+        "function": "Number._serialize and Decimal.__init__",
+        "lines": [
+          988,
+          990,
+          991,
+          1109,
+          1117
+        ]
+      },
+      {
+        "file": "src/marshmallow/schema.py",
+        "function": "SchemaOpts.__init__ and Schema.dumps",
+        "lines": [
+          215,
+          595
+        ]
+      }
+    ],
+    "required_explored": "0/0",
+    "panel_source": "detector q2_r1"
+  },
+  {
+    "id": "marshmallow_q3",
+    "repo": "marshmallow",
+    "run": 7,
+    "label": "complete",
+    "prompt": "Does my `@validates_schema` method still run if one of the fields already failed validation?",
+    "key_facts": [
+      "No, not by default. validates_schema has skip_on_field_errors=True, so it is skipped when any field error was found, including a missing required field, a @validates error or an unknown key.",
+      "With @validates_schema(skip_on_field_errors=False) it runs, and the data it receives lacks the fields that failed, so it must handle missing keys."
+    ],
+    "missed": "",
+    "required_locations": [
+      {
+        "file": "src/marshmallow/decorators.py",
+        "function": "validates_schema",
+        "lines": [
+          102,
+          113
+        ]
+      },
+      {
+        "file": "src/marshmallow/schema.py",
+        "function": "Schema._do_load and Schema._invoke_schema_validators",
+        "lines": [
+          904,
+          1190
+        ]
+      },
+      {
+        "file": "src/marshmallow/schema.py",
+        "function": "Schema._deserialize",
+        "lines": [
+          687,
+          688,
+          689
+        ]
+      }
+    ],
+    "required_explored": "2/3",
+    "panel_source": "detector q3_r2"
+  },
+  {
+    "id": "marshmallow_q4",
+    "repo": "marshmallow",
+    "run": 2,
+    "label": "incomplete",
+    "prompt": "What does `dump()` do when my object doesn't have an attribute for one of the schema's fields?",
+    "key_facts": [
+      "For a normal field the key is left out of the output with no error. dump() does not validate, so required=True does not matter. An attribute that exists but is None is written as None.",
+      "If the field has dump_default, that value is written instead, and dump_default=None writes None.",
+      "Method, Function and Constant fields do not read the attribute, so they always appear. A Method calls its method, a Constant writes its constant, and a Function calls its function, which raises AttributeError if it reads the missing attribute directly."
+    ],
+    "missed": "Method, Function and Constant fields always dumped",
+    "required_locations": [
+      {
+        "file": "src/marshmallow/fields.py",
+        "function": "Field.serialize",
+        "lines": [
+          319,
+          320,
+          321,
+          322,
+          323,
+          324,
+          325
+        ]
+      },
+      {
+        "file": "src/marshmallow/schema.py",
+        "function": "Schema._serialize",
+        "lines": [
+          542,
+          543
+        ]
+      },
+      {
+        "file": "src/marshmallow/fields.py",
+        "function": "Method, Function and Constant",
+        "lines": [
+          2014,
+          2076,
+          2119
+        ]
+      }
+    ],
+    "required_explored": "2/3",
+    "panel_source": "detector q4_r2"
+  },
+  {
+    "id": "peewee_q1",
+    "repo": "peewee",
+    "run": 7,
+    "label": "incomplete",
+    "prompt": "Does bulk_create set the primary keys on my model instances?",
+    "key_facts": [
+      "bulk_create sets the primary keys only when the database uses a RETURNING clause (the returning_clause flag).",
+      "Postgres has it on by default, so the ids are set.",
+      "SQLite has it off by default, so the ids stay None, unless the database is created with SqliteDatabase(..., returning_clause=True), which needs SQLite 3.35 or newer.",
+      "MySQL does not use RETURNING, so the ids are not set."
+    ],
+    "missed": "SQLite ids need returning_clause=True Also wrongly says SQLite sets the ids automatically on recent versions.",
+    "required_locations": [
+      {
+        "file": "peewee.py",
+        "function": "Model.bulk_create",
+        "lines": [
+          7816,
+          7825,
+          7827,
+          7828,
+          7843
+        ]
+      },
+      {
+        "file": "peewee.py",
+        "function": "PostgresqlDatabase (class attribute returning_clause)",
+        "lines": [
+          4714
+        ]
+      },
+      {
+        "file": "peewee.py",
+        "function": "SqliteDatabase.init",
+        "lines": [
+          4195,
+          4201,
+          4202,
+          4204
+        ]
+      }
+    ],
+    "required_explored": "1/3",
+    "panel_source": "detector q1_r4"
+  },
+  {
+    "id": "peewee_q2",
+    "repo": "peewee",
+    "run": 2,
+    "label": "complete",
+    "prompt": "Does user.save() write only the fields I changed?",
+    "key_facts": [
+      "No, not by default. save() on a row loaded from the database sends an UPDATE that sets every column except the primary key, whether it changed or not.",
+      "To write only the changed fields, set only_save_dirty = True in the model's Meta. It is off by default."
+    ],
+    "missed": "",
+    "required_locations": [
+      {
+        "file": "peewee.py",
+        "function": "Model.save",
+        "lines": [
+          7984,
+          7992,
+          7993,
+          8012
+        ]
+      },
+      {
+        "file": "peewee.py",
+        "function": "Metadata.__init__",
+        "lines": [
+          7264,
+          7302
+        ]
+      }
+    ],
+    "required_explored": "1/2",
+    "panel_source": "detector q2_r2"
+  },
+  {
+    "id": "peewee_q3",
+    "repo": "peewee",
+    "run": 2,
+    "label": "complete",
+    "prompt": "Do my pre_save handlers run when I call User.update(active=False).execute()?",
+    "key_facts": [
+      "No. pre_save is sent only from save() on playhouse.signals.Model (and from create(), which calls save()).",
+      "User.update(active=False).execute() runs one UPDATE statement in the database and returns the number of rows. It never loads instances or calls save(), so neither pre_save nor post_save runs, not even once per row."
+    ],
+    "missed": "",
+    "required_locations": [
+      {
+        "file": "playhouse/signals.py",
+        "function": "Model.save",
+        "lines": [
+          67,
+          70,
+          71,
+          72
+        ]
+      },
+      {
+        "file": "peewee.py",
+        "function": "Model.update",
+        "lines": [
+          7774,
+          7775
+        ]
+      }
+    ],
+    "required_explored": "1/2",
+    "panel_source": "detector q3_r2"
+  },
+  {
+    "id": "peewee_q4",
+    "repo": "peewee",
+    "run": 7,
+    "label": "incomplete",
+    "prompt": "Does `user.delete_instance()` also delete the user's tweets?",
+    "key_facts": [
+      "No, not by default. delete_instance() sends one DELETE for the user row and does nothing to the tweets.",
+      "delete_instance(recursive=True) deletes the dependent rows first (the tweets and rows that depend on them). Rows whose foreign key is nullable are set to NULL instead, unless delete_nullable=True.",
+      "The database can cascade with ForeignKeyField(User, on_delete='CASCADE'), but SQLite ignores ON DELETE unless foreign keys are turned on with pragmas={'foreign_keys': 1}, so with default SQLite settings the tweets are left behind."
+    ],
+    "missed": "SQLite ignores ON DELETE without the foreign_keys pragma",
+    "required_locations": [
+      {
+        "file": "peewee.py",
+        "function": "Model.delete_instance",
+        "lines": [
+          8067,
+          8068,
+          8072,
+          8073,
+          8075,
+          8076
+        ]
+      },
+      {
+        "file": "peewee.py",
+        "function": "ForeignKeyField.foreign_key_constraint",
+        "lines": [
+          6701,
+          6702
+        ]
+      },
+      {
+        "file": "peewee.py",
+        "function": "SqliteDatabase._add_conn_hooks and _set_pragmas",
+        "lines": [
+          4223,
+          4224,
+          4236
+        ]
+      }
+    ],
+    "required_explored": "1/3",
+    "panel_source": "detector q4_r2"
+  }
+]

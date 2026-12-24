@@ -1,0 +1,132 @@
+/* Colours of the study screens. Dark (like Cursor) by default, light with ?theme=light (lib/theme.ts). */
+:root {
+  --c-bg: #181818; --c-surface: #1f1f1f; --c-field: #1c1c1c; --c-chip: #262626; --c-chip-2: #2a2a2a;
+  --c-line: #292929; --c-line-2: #2e2e2e; --c-line-3: #3a3a3a; --c-line-4: #454545; --c-line-5: #555; --c-line-focus: #5a5a5a;
+  --c-rule: #383838; --c-scroll: #424242; --c-track: #525252;
+  --c-text: #d6d6dd; --c-text-strong: #e0e0e0; --c-text-2: #c2c2c2;
+  --c-muted: #9a9a9a; --c-muted-2: #a0a0a0; --c-muted-3: #8a8a8a; --c-faint: #6b6b6b; --c-faint-2: #6f6f6f;
+  --c-link: #87c3ff; --c-accent: #82d2ce; --c-admonition: #c8c0ff; --c-code: rgba(255, 255, 255, 0.08);
+  --c-answer-bg: transparent; --c-answer-border: transparent; --c-answer-pad: 0;
+  --c-cited: rgba(250, 204, 21, 0.16); --c-panel-hl: rgba(56, 189, 248, 0.14); --c-marked: rgba(248, 113, 113, 0.28);
+}
+:root.theme-light {
+  --c-bg: #ffffff; --c-surface: #f6f6f6; --c-field: #ffffff; --c-chip: #ededed; --c-chip-2: #e8e8e8;
+  --c-line: #e5e5e5; --c-line-2: #e0e0e0; --c-line-3: #d0d0d0; --c-line-4: #c4c4c4; --c-line-5: #b0b0b0; --c-line-focus: #9a9a9a;
+  --c-rule: #d4d4d4; --c-scroll: #c8c8c8; --c-track: #c4c4c4;
+  --c-text: #1f1f1f; --c-text-strong: #111111; --c-text-2: #3a3a3a;
+  --c-muted: #5f5f5f; --c-muted-2: #5a5a5a; --c-muted-3: #6a6a6a; --c-faint: #8a8a8a; --c-faint-2: #858585;
+  --c-link: #0b6bcb; --c-accent: #0f766e; --c-admonition: #5b4bc4; --c-code: rgba(0, 0, 0, 0.06);
+  /* The agent's answer sits in a soft box in the light look (for presenting), as in CHI paper figures. */
+  --c-answer-bg: #f2f6fc; --c-answer-border: #d9e4f2; --c-answer-pad: 0.75rem 0.9rem;
+  --c-cited: #fff4c2; --c-panel-hl: #d9f1fb; --c-marked: #fde0e0;
+  /* Tailwind colours used for text on the dark look, turned around for the light look. */
+  --color-fg: #000000;
+  --color-neutral-100: #171717; --color-neutral-200: #262626; --color-neutral-300: #404040; --color-neutral-400: #525252;
+  --color-neutral-500: #737373; --color-neutral-600: #a3a3a3; --color-neutral-700: #d4d4d4; --color-neutral-800: #e5e5e5;
+  --color-sky-300: #0369a1;
+}
+
+/* Editor line highlights (pastel in the light look). */
+.cited-line { background: var(--c-cited); }
+.panel-line { background: var(--c-panel-hl); }
+.marked-line { background: var(--c-marked); }
+
+/* Agent answer (react-markdown). */
+.answer p { margin: 0.5rem 0; }
+.answer code { font-family: ui-monospace, monospace; font-size: 0.85em; background: var(--c-code); padding: 0.1em 0.3em; border-radius: 4px; }
+.answer [data-slot="code-block"] code { background: none; padding: 0; }
+.answer ul { list-style: disc; padding-left: 1.25rem; margin: 0.5rem 0; }
+.answer ol { list-style: decimal; padding-left: 1.25rem; margin: 0.5rem 0; }
+.answer li { margin: 0.2rem 0; }
+.answer strong { color: var(--c-text-strong); }
+
+/* Coloured bar between the line numbers and the code, with a gap on both sides
+   so it does not touch the numbers. */
+.cited-line-gutter, .panel-line-gutter, .marked-line-gutter { margin-left: 6px; width: 3px !important; }
+.cited-line-gutter { background: rgb(250, 204, 21); }
+.panel-line-gutter { background: rgb(56, 189, 248); }
+.marked-line-gutter { background: rgb(248, 113, 113); }
+
+/* Seti file icon font, from VS Code's theme-seti (MIT licence). */
+@font-face { font-family: 'seti'; src: url('../lib/seti/seti.woff') format('woff'); font-weight: normal; font-style: normal; }
+.seti-icon { font-family: 'seti'; font-size: 19px; line-height: 1; -webkit-font-smoothing: antialiased; }
+
+/* Thin scroll bar like Cursor's. */
+.thin-scroll { scrollbar-width: thin; scrollbar-color: var(--c-scroll) transparent; }
+
+/* Markdown and .rst preview of repository files. */
+.md-preview { font-size: 14px; line-height: 1.65; color: var(--c-text); }
+.md-preview h1 { font-size: 1.8em; font-weight: 600; margin: 0.6em 0 0.4em; padding-bottom: 0.3em; border-bottom: 1px solid var(--c-line); }
+.md-preview h2 { font-size: 1.4em; font-weight: 600; margin: 1.2em 0 0.4em; padding-bottom: 0.25em; border-bottom: 1px solid var(--c-line); }
+.md-preview h3 { font-size: 1.15em; font-weight: 600; margin: 1em 0 0.3em; }
+.md-preview h4 { font-size: 1em; font-weight: 600; margin: 1em 0 0.3em; }
+.md-preview p { margin: 0.6em 0; }
+.md-preview a { color: var(--c-link); }
+.md-preview ul { list-style: disc; padding-left: 1.5rem; margin: 0.5em 0; }
+.md-preview ol { list-style: decimal; padding-left: 1.5rem; margin: 0.5em 0; }
+.md-preview li > p { margin: 0.15em 0; }
+.md-preview code { font-family: 'Geist Mono Variable', ui-monospace, monospace; font-size: 0.88em; background: rgba(255, 255, 255, 0.07); padding: 0.1em 0.35em; border-radius: 4px; }
+.md-preview pre { background: var(--c-surface); border: 1px solid var(--c-line); padding: 0.8rem 1rem; border-radius: 6px; overflow-x: auto; margin: 0.8em 0; font-family: 'Geist Mono Variable', ui-monospace, monospace; font-size: 0.88em; }
+.md-preview pre code { background: none; padding: 0; }
+.md-preview blockquote { border-left: 3px solid var(--c-rule); padding-left: 1rem; color: var(--c-muted-2); }
+.md-preview table { border-collapse: collapse; margin: 0.8em 0; }
+.md-preview th, .md-preview td { border: 1px solid var(--c-rule); padding: 0.3em 0.7em; }
+.md-preview img { max-width: 100%; }
+.rst-preview span.docutils.literal { font-family: 'Geist Mono Variable', ui-monospace, monospace; font-size: 0.88em; background: rgba(255, 255, 255, 0.07); padding: 0.1em 0.35em; border-radius: 4px; }
+
+/* Extra pieces in the .rst preview (docutils HTML). */
+.rst-preview dl { margin: 0.6em 0; }
+.rst-preview dl.api > dt { font-family: 'Geist Mono Variable', ui-monospace, monospace; font-size: 0.92em; background: rgba(135, 195, 255, 0.07); border-left: 2px solid var(--c-link); padding: 0.25em 0.6em; margin-top: 1em; }
+.rst-preview dl.api > dt em { color: var(--c-accent); font-style: normal; }
+.rst-preview dl.api > dd { margin: 0.4em 0 0.8em 1.2rem; }
+.rst-preview dl.field-list { display: grid; grid-template-columns: max-content auto; gap: 0.2em 0.8em; }
+.rst-preview dl.field-list > dt { font-weight: 600; color: var(--c-muted-2); }
+.rst-preview dl.field-list > dd { margin: 0; }
+.rst-preview dl.field-list > dd p { margin: 0; }
+.rst-preview .admonition { border: 1px solid var(--c-rule); border-left: 3px solid #aaa0fa; border-radius: 4px; padding: 0.5em 0.9em; margin: 0.8em 0; background: rgba(170, 160, 250, 0.05); }
+.rst-preview .admonition-title, .rst-preview .admonition > .title { font-weight: 600; margin: 0 0 0.3em; color: var(--c-admonition); }
+.rst-preview pre.literal-block, .rst-preview pre.code { background: var(--c-surface); border: 1px solid var(--c-line); padding: 0.8rem 1rem; border-radius: 6px; overflow-x: auto; }
+.rst-preview tt, .rst-preview code.literal, .rst-preview span.pre { font-family: 'Geist Mono Variable', ui-monospace, monospace; }
+.rst-preview table.docutils { border-collapse: collapse; }
+.rst-preview table.docutils th, .rst-preview table.docutils td { border: 1px solid var(--c-rule); padding: 0.3em 0.7em; }
+.rst-preview .topic { border: 1px solid var(--c-line); border-radius: 4px; padding: 0.4em 0.9em; }
+
+/* "Thinking" while the answer is prepared, with a light sweeping across the text as in Cursor. */
+.thinking-text {
+  width: fit-content;
+  color: transparent;
+  background: linear-gradient(90deg, var(--c-faint) 0%, var(--c-faint) 40%, var(--c-text) 50%, var(--c-faint) 60%, var(--c-faint) 100%);
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: thinking-sweep 1.6s linear infinite;
+}
+@keyframes thinking-sweep {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* NASA-TLX scales. The thumb is hidden until the participant clicks the scale. */
+.tlx-range { appearance: none; background: transparent; cursor: pointer; }
+.tlx-range::-webkit-slider-runnable-track { height: 2px; background: var(--c-track); }
+.tlx-range::-moz-range-track { height: 2px; background: var(--c-track); }
+.tlx-range::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -8px; border-radius: 9999px; background: var(--c-text); }
+.tlx-range::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 9999px; background: var(--c-text); }
+.tlx-range.unset::-webkit-slider-thumb { opacity: 0; }
+.tlx-range.unset::-moz-range-thumb { opacity: 0; }
+
+/* The agent's answer. No box in the dark look (like Cursor), a soft box in the light look. */
+.answer-box { background: var(--c-answer-bg); border: 1px solid var(--c-answer-border); border-radius: 10px; padding: var(--c-answer-pad); }
+
+/* Presentation touches for the light look only. Pastel boxes with a border in the same colour,
+   and short bold labels, in the style of CHI paper figures. The dark look (the study) is unchanged. */
+.presentation-label { display: none; }
+.theme-light .presentation-label { display: block; margin-bottom: 0.35rem; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; color: #1f1f1f; }
+.theme-light .row-title { font-weight: 700; color: #1f1f1f; }
+.theme-light .explored-box { border: 1px solid #e2e2ea; border-radius: 10px; background: #f7f7fa; padding: 0.6rem 0.8rem; }
+.theme-light .unexplored-box { border: 1px solid #bfe3cc; border-radius: 10px; background: #eef9f2; padding: 0.6rem 0.8rem; }
+.presentation-title { display: none; }
+.theme-light .presentation-title { display: flex; align-items: center; justify-content: center; gap: 0.45rem; flex-shrink: 0; margin: 1rem 1rem 0; border: 1px solid #d9d1f6; border-radius: 8px; background: #f2effd; padding: 0.4rem 0.8rem; font-size: 13px; font-weight: 700; color: #3b2f7a; }
+/* The chat and its title keep the same space for the scroll bar, so their edges line up before and after the answer appears. */
+.theme-light .chat-scroll { scrollbar-gutter: stable; }
+.theme-light .presentation-title-wrap { overflow: hidden; scrollbar-gutter: stable; flex-shrink: 0; }

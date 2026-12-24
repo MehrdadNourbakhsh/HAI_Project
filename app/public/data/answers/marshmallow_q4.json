@@ -1,0 +1,87 @@
+{
+  "id": "marshmallow_q4",
+  "repo": "marshmallow",
+  "prompt": "What does `dump()` do when my object doesn't have an attribute for one of the schema's fields?",
+  "terms": [
+    {
+      "term": "dump()",
+      "text": "Turns a Python object into simple data such as a dict for JSON, using the schema's fields.",
+      "match": "dump()"
+    },
+    {
+      "term": "Attribute",
+      "text": "A value stored on an object, such as user.name.",
+      "match": "attribute"
+    }
+  ],
+  "answer_markdown": "When a field tries to pull a value for a missing attribute, here's the chain (marshmallow/utils.py:97-118 and fields.py:302-328, schema.py:530-546):\n\n1. `Field.serialize` calls `get_value`, which uses `utils.get_value` by default. That does `obj[attr]` first, falling back to `getattr(obj, attr, missing)` — if neither exists, it returns the sentinel `missing_`.\n2. Back in `serialize` (fields.py:319-325): if the value is `missing_`, it falls back to the field's `dump_default` (calling it if callable). If that's *also* `missing_` (the default when you haven't set `dump_default`/`default`), the field returns `missing_` without ever calling `_serialize`.\n3. In `Schema._serialize` (schema.py:540-543), any field whose `serialize()` result `is missing` is simply skipped — **the key is omitted from the output dict entirely**, not set to `None` or an error raised.\n\nSo by default: no exception, the field is just left out of the dumped dict. If you want a default value instead, set `dump_default=...` on the field; `dump_default=None` would make it appear in the output as `None` rather than being dropped.",
+  "cited_lines": [
+    {
+      "file": "src/marshmallow/utils.py",
+      "start": 97,
+      "end": 118
+    },
+    {
+      "file": "src/marshmallow/fields.py",
+      "start": 302,
+      "end": 328
+    },
+    {
+      "file": "src/marshmallow/schema.py",
+      "start": 530,
+      "end": 546
+    },
+    {
+      "file": "src/marshmallow/fields.py",
+      "start": 319,
+      "end": 325
+    },
+    {
+      "file": "src/marshmallow/schema.py",
+      "start": 540,
+      "end": 543
+    }
+  ],
+  "panel": {
+    "searched_for": [
+      "missing",
+      "def get_value|def serialize|class Marshaller|def _bind_to_schema",
+      "missing_\" ,|is missing_|def _serialize\\b|def dump\\b"
+    ],
+    "read": [
+      {
+        "file": "src/marshmallow/fields.py",
+        "lines": [
+          "246-335",
+          "391",
+          "757",
+          "835",
+          "1263",
+          "1646",
+          "2031"
+        ]
+      },
+      {
+        "file": "src/marshmallow/schema.py",
+        "lines": [
+          "530-599"
+        ]
+      },
+      {
+        "file": "src/marshmallow/utils.py",
+        "lines": [
+          "80-119"
+        ]
+      }
+    ],
+    "not_explored": [
+      {
+        "name": "Constant",
+        "file": "src/marshmallow/fields.py",
+        "start": 2119,
+        "end": 2119,
+        "cue": "Shows `Field.serialize` falling back to `dump_default` (calling it if callable) and returning `missing` if there is still no value, plus the `Constant` exception, which sets `_CHECK_ATTRIBUTE = False` and so outputs its constant even when the attribute is absent."
+      }
+    ]
+  }
+}

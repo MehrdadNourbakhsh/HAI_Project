@@ -1,0 +1,98 @@
+{
+  "id": "marshmallow_q1",
+  "repo": "marshmallow",
+  "prompt": "What happens when the JSON I load has a field that my schema doesn't define?",
+  "terms": [
+    {
+      "term": "Schema",
+      "text": "A class that lists the fields a piece of data should have, such as name and email.",
+      "match": "schema"
+    },
+    {
+      "term": "load()",
+      "text": "Checks input data against the schema and turns it into Python data. It raises a ValidationError when the data is invalid.",
+      "match": "load"
+    }
+  ],
+  "answer_markdown": "By default, marshmallow **raises a `ValidationError`** for fields present in the input data but not declared in the schema. That's controlled by `Meta.unknown` (or the `unknown` kwarg on `Schema.load`), which defaults to `RAISE` (src/marshmallow/schema.py:220).\n\nYou have three options via `marshmallow.RAISE`, `EXCLUDE`, `INCLUDE`:\n\n```python\nclass MySchema(Schema):\n    class Meta:\n        unknown = EXCLUDE  # or INCLUDE, or RAISE (default)\n```\n\nor per-call:\n\n```python\nMySchema().load(data, unknown=EXCLUDE)\n```\n\n- `RAISE` (default): error with message `\"Unknown field.\"` for each unrecognized key.\n- `EXCLUDE`: silently drops unknown fields.\n- `INCLUDE`: keeps unknown fields in the deserialized output, unvalidated/untyped.",
+  "cited_lines": [
+    {
+      "file": "src/marshmallow/schema.py",
+      "start": 220,
+      "end": 220
+    }
+  ],
+  "panel": {
+    "searched_for": [
+      "RAISE|EXCLUDE|INCLUDE|unknown"
+    ],
+    "read": [
+      {
+        "file": "src/marshmallow/schema.py",
+        "lines": [
+          "23",
+          "220",
+          "269-270",
+          "304",
+          "353",
+          "397-399",
+          "417",
+          "434-435",
+          "604",
+          "616-617",
+          "635",
+          "690",
+          "697",
+          "699",
+          "701",
+          "713",
+          "724-726",
+          "735",
+          "745",
+          "758-760",
+          "771",
+          "782",
+          "789",
+          "792",
+          "848",
+          "861-863",
+          "870",
+          "882",
+          "896",
+          "912",
+          "922",
+          "935",
+          "1101",
+          "1112",
+          "1121",
+          "1184",
+          "1205",
+          "1218"
+        ]
+      }
+    ],
+    "not_explored": [
+      {
+        "name": "Nested._load",
+        "file": "src/marshmallow/fields.py",
+        "start": 630,
+        "end": 635,
+        "cue": "Shows that `Nested` loads with the field's own `unknown`, so a parent's `load(unknown=...)` isn't passed down, and how nested or list errors and partial valid data are collected."
+      },
+      {
+        "name": "Schema._init_fields",
+        "file": "src/marshmallow/schema.py",
+        "start": 1019,
+        "end": 1021,
+        "cue": "Shows the core `RAISE`/`INCLUDE`/`EXCLUDE` handling of extra keys, and why `dump_only`, `only` and `exclude` fields count as unknown on load, with a docs warning that `INCLUDE` then accepts `dump_only` values unvalidated."
+      },
+      {
+        "name": "Method.__init__",
+        "file": "src/marshmallow/fields.py",
+        "start": 2022,
+        "end": 2024,
+        "cue": "Shows that `Method` and `Function` fields given only `serialize` silently become `dump_only`, and that `dump_only`, `only` and `exclude` keep fields out of `load_fields`, though not what happens to those keys afterwards."
+      }
+    ]
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "id": "peewee_q3",
+  "repo": "peewee",
+  "prompt": "Do my pre_save handlers run when I call User.update(active=False).execute()?",
+  "terms": [
+    {
+      "term": "pre_save handler",
+      "text": "A function you register to run just before a model instance is saved.",
+      "match": "pre_save handlers"
+    },
+    {
+      "term": "update()",
+      "text": "A Peewee method that builds an UPDATE query for the rows that match, which runs when you call execute().",
+      "match": "update"
+    }
+  ],
+  "answer_markdown": "Confirmed — it's a `playhouse.signals` feature, not core peewee.\n\n- `pre_save`/`post_save` are only triggered by `Model.save()`, as overridden in `playhouse/signals.py:55-72`. You need your model to subclass `playhouse.signals.Model` for signals to exist at all.\n- `User.update(active=False).execute()` builds and executes a bulk `UPDATE` query directly via the query builder — it never calls `.save()` on any instance, so `pre_save`/`post_save` won't fire, even if `User` subclasses `signals.Model`.\n\nIf you need hooks on bulk updates, you'd have to wrap the `.execute()` call yourself (e.g. a custom method that fires a signal manually before/after calling `execute()`), since peewee has no built-in signal for bulk query execution.",
+  "cited_lines": [
+    {
+      "file": "playhouse/signals.py",
+      "start": 55,
+      "end": 72
+    }
+  ],
+  "panel": {
+    "searched_for": [
+      "pre_save|post_save"
+    ],
+    "read": [
+      {
+        "file": "playhouse/signals.py",
+        "lines": [
+          "55-56",
+          "70",
+          "72"
+        ]
+      },
+      {
+        "file": "tests/pwasyncio.py",
+        "lines": [
+          "1031-1034",
+          "1040-1041",
+          "1049-1050",
+          "1055"
+        ]
+      },
+      {
+        "file": "tests/signals.py",
+        "lines": [
+          "25-26",
+          "31",
+          "33-34",
+          "47",
+          "49-50",
+          "64-65",
+          "106-107",
+          "119-120",
+          "127",
+          "130",
+          "137",
+          "142",
+          "144",
+          "149-150",
+          "154",
+          "163-164",
+          "174",
+          "178",
+          "184",
+          "188",
+          "193-194",
+          "199",
+          "203",
+          "221-222"
+        ]
+      }
+    ],
+    "not_explored": [
+      {
+        "name": "Signals",
+        "file": "docs/peewee/orm_utils.rst",
+        "start": 804,
+        "end": 805,
+        "cue": "The signals docs state that pre_save fires only via Model.save() on playhouse.signals.Model subclasses, and that Model.update, insert and delete do not trigger signals."
+      },
+      {
+        "name": "Model.update",
+        "file": "peewee.py",
+        "start": 7773,
+        "end": 7775,
+        "cue": "Shows that Model.update() just builds a ModelUpdate query object with no instance and no signal-related code, so execute() has no pre_save hook."
+      },
+      {
+        "name": "Model.set_by_id",
+        "file": "peewee.py",
+        "start": 7909,
+        "end": 7919,
+        "cue": "Shows other classmethods (set_by_id, bulk_update, bulk_create, delete_by_id) that go through bulk query paths, while create() calls save(), so a developer can see which helpers would or would not fire signals."
+      }
+    ]
+  }
+}

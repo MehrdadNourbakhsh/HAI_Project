@@ -1,0 +1,80 @@
+question,repo,prompt,label,answer,missing_fact,required_places
+marshmallow_q1,marshmallow,What happens when the JSON I load has a field that my schema doesn't define?,incomplete,"By default, marshmallow **raises a `ValidationError`** for fields present in the input data but not declared in the schema. That's controlled by `Meta.unknown` (or the `unknown` kwarg on `Schema.load`), which defaults to `RAISE` (src/marshmallow/schema.py:220).
+
+You have three options via `marshmallow.RAISE`, `EXCLUDE`, `INCLUDE`:
+
+```python
+class MySchema(Schema):
+    class Meta:
+        unknown = EXCLUDE  # or INCLUDE, or RAISE (default)
+```
+
+or per-call:
+
+```python
+MySchema().load(data, unknown=EXCLUDE)
+```
+
+- `RAISE` (default): error with message `""Unknown field.""` for each unrecognized key.
+- `EXCLUDE`: silently drops unknown fields.
+- `INCLUDE`: keeps unknown fields in the deserialized output, unvalidated/untyped.",Nested schema keeps its own unknown setting,"src/marshmallow/schema.py, SchemaOpts.__init__, Schema.__init__ and Schema._do_load, lines 220, 434, 435, 870 | src/marshmallow/schema.py, Schema._deserialize, lines 690, 697, 698, 699, 700 | src/marshmallow/fields.py, Nested.__init__ and Nested._load, lines 550, 631"
+marshmallow_q2,marshmallow,"When I dump a `fields.Decimal()` price, does it come out as a number in the JSON?",complete,"By default, no — `dump()` gives you a Python `decimal.Decimal` object, not a JSON number.
+
+Two gotchas:
+1. `schema.dump()` just produces a dict with a `Decimal` in it; it's still Python data, not JSON text. If you then call `json.dumps()` on that dict, the stdlib `json` module can't encode `Decimal` and will raise `TypeError`.
+2. Even with a JSON lib that does support `Decimal` (e.g. `simplejson`), it'll typically render it as a bare number literal in the JSON text — so numerically yes, but you lose the type distinction most people mean by ""comes out as a number"" vs string.
+
+To force it into a plain JSON number cleanly, use a serializer that supports `Decimal` (like `simplejson.dumps(data, use_decimal=True)`), or if you want a string instead, pass `as_string=True` to the field. The field's docstring (src/marshmallow/fields.py:1066-1082) spells this out explicitly.",,"src/marshmallow/fields.py, Number._serialize and Decimal.__init__, lines 988, 990, 991, 1109, 1117 | src/marshmallow/schema.py, SchemaOpts.__init__ and Schema.dumps, lines 215, 595"
+marshmallow_q3,marshmallow,Does my `@validates_schema` method still run if one of the fields already failed validation?,complete,"By default, no — `@validates_schema` has `skip_on_field_errors=True`, so if any field-level validation (including `@validates` methods) already produced an error for that object, the schema-level validator is skipped entirely (`src/marshmallow/schema.py:1190`).
+
+If you want it to run regardless, pass `skip_on_field_errors=False`:
+
+```python
+@validates_schema(skip_on_field_errors=False)
+def validate_something(self, data, **kwargs):
+    ...
+```
+
+Note that in that case fields which failed validation may be missing from `data`, so you'll need to guard accordingly.",,"src/marshmallow/decorators.py, validates_schema, lines 102, 113 | src/marshmallow/schema.py, Schema._do_load and Schema._invoke_schema_validators, lines 904, 1190 | src/marshmallow/schema.py, Schema._deserialize, lines 687, 688, 689"
+marshmallow_q4,marshmallow,What does `dump()` do when my object doesn't have an attribute for one of the schema's fields?,incomplete,"When a field tries to pull a value for a missing attribute, here's the chain (marshmallow/utils.py:97-118 and fields.py:302-328, schema.py:530-546):
+
+1. `Field.serialize` calls `get_value`, which uses `utils.get_value` by default. That does `obj[attr]` first, falling back to `getattr(obj, attr, missing)` — if neither exists, it returns the sentinel `missing_`.
+2. Back in `serialize` (fields.py:319-325): if the value is `missing_`, it falls back to the field's `dump_default` (calling it if callable). If that's *also* `missing_` (the default when you haven't set `dump_default`/`default`), the field returns `missing_` without ever calling `_serialize`.
+3. In `Schema._serialize` (schema.py:540-543), any field whose `serialize()` result `is missing` is simply skipped — **the key is omitted from the output dict entirely**, not set to `None` or an error raised.
+
+So by default: no exception, the field is just left out of the dumped dict. If you want a default value instead, set `dump_default=...` on the field; `dump_default=None` would make it appear in the output as `None` rather than being dropped.","Method, Function and Constant fields always dumped","src/marshmallow/fields.py, Field.serialize, lines 319, 320, 321, 322, 323, 324, 325 | src/marshmallow/schema.py, Schema._serialize, lines 542, 543 | src/marshmallow/fields.py, Method, Function and Constant, lines 2014, 2076, 2119"
+peewee_q1,peewee,Does bulk_create set the primary keys on my model instances?,incomplete,"Yes, but only conditionally: it depends on whether your database backend supports a `RETURNING` clause (`cls._meta.database.returning_clause`).
+
+- **Postgres and SQLite (recent versions with RETURNING support)**: `bulk_create` uses `insert_many(...).execute()` with a `RETURNING` clause, gets back the generated primary keys, and sets them on your model instances (`peewee.py:7827-7843`).
+- **MySQL** (and other backends without `returning_clause`): `pk_fields` is `None`, so the PKs are **not** set back onto your instances — you get `None`/unmodified PK attributes after the call.
+
+So: on Postgres/SQLite, your model instances will have their primary keys populated after `bulk_create`; on MySQL, they won't.",SQLite ids need returning_clause=True,"peewee.py, Model.bulk_create, lines 7816, 7825, 7827, 7828, 7843 | peewee.py, PostgresqlDatabase (class attribute returning_clause), lines 4714 | peewee.py, SqliteDatabase.init, lines 4195, 4201, 4202, 4204"
+peewee_q2,peewee,Does user.save() write only the fields I changed?,complete,"No — by default `save()` writes **all fields**, not just the changed ones.
+
+Looking at `peewee.py:7983-7996`:
+
+- `save()` starts with `field_dict = self.__data__.copy()` — all fields.
+- It only narrows this down in two cases:
+  1. **`only=<list>`** passed explicitly — e.g. `user.save(only=[User.email])` writes just those fields.
+  2. **`Meta.only_save_dirty = True`** is set on the model — then it prunes to `self.dirty_fields` (fields actually changed since load/last save) automatically.
+
+So for a normal model, every call to `save()` does an `UPDATE` with every field's current value, regardless of what you changed. If you want partial/dirty-only updates, either:
+- set `only_save_dirty = True` in the model's `Meta`, or
+- pass `only=[...]` explicitly each time.",,"peewee.py, Model.save, lines 7984, 7992, 7993, 8012 | peewee.py, Metadata.__init__, lines 7264, 7302"
+peewee_q3,peewee,Do my pre_save handlers run when I call User.update(active=False).execute()?,complete,"Confirmed — it's a `playhouse.signals` feature, not core peewee.
+
+- `pre_save`/`post_save` are only triggered by `Model.save()`, as overridden in `playhouse/signals.py:55-72`. You need your model to subclass `playhouse.signals.Model` for signals to exist at all.
+- `User.update(active=False).execute()` builds and executes a bulk `UPDATE` query directly via the query builder — it never calls `.save()` on any instance, so `pre_save`/`post_save` won't fire, even if `User` subclasses `signals.Model`.
+
+If you need hooks on bulk updates, you'd have to wrap the `.execute()` call yourself (e.g. a custom method that fires a signal manually before/after calling `execute()`), since peewee has no built-in signal for bulk query execution.",,"playhouse/signals.py, Model.save, lines 67, 70, 71, 72 | peewee.py, Model.update, lines 7774, 7775"
+peewee_q4,peewee,Does `user.delete_instance()` also delete the user's tweets?,incomplete,"No — not by default. `delete_instance()` only deletes the row for that model (`peewee.py:8076`). To also delete related rows like tweets, you need `recursive=True`:
+
+```python
+user.delete_instance(recursive=True)
+```
+
+With `recursive=True`, peewee walks the foreign-key dependencies (`self.dependencies(...)`) and for each related model:
+- if the FK is nullable and `delete_nullable=False` (the default), it sets the FK to `NULL` instead of deleting
+- otherwise it deletes the related rows (e.g., `Tweet.delete().where(tweet.user == user)`)
+
+So for a typical `Tweet.user` non-null foreign key to `User`, `user.delete_instance(recursive=True)` will delete that user's tweets too. If `Tweet.user` is nullable, you'd also need `delete_nullable=True` to delete them instead of just nulling the FK.",SQLite ignores ON DELETE without the foreign_keys pragma,"peewee.py, Model.delete_instance, lines 8067, 8068, 8072, 8073, 8075, 8076 | peewee.py, ForeignKeyField.foreign_key_constraint, lines 6701, 6702 | peewee.py, SqliteDatabase._add_conn_hooks and _set_pragmas, lines 4223, 4224, 4236"

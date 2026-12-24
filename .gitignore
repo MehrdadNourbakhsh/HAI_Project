@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+node_modules/
+app/dist/
+pipeline/repos/
+pipeline/negative_space_out/
+pipeline/ground_truth/*_results.json
+analysis/output/
+.vscode/
+.idea/
+pipeline/runs/

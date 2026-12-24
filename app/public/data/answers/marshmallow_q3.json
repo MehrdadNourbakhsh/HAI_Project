@@ -1,0 +1,67 @@
+{
+  "id": "marshmallow_q3",
+  "repo": "marshmallow",
+  "prompt": "Does my `@validates_schema` method still run if one of the fields already failed validation?",
+  "terms": [
+    {
+      "term": "@validates_schema",
+      "text": "Marks a schema method that checks the data as a whole, for example that two fields match.",
+      "match": "@validates_schema"
+    },
+    {
+      "term": "Field validation",
+      "text": "The check of each single field, such as whether an email looks like an email address.",
+      "match": "failed validation"
+    }
+  ],
+  "answer_markdown": "By default, no — `@validates_schema` has `skip_on_field_errors=True`, so if any field-level validation (including `@validates` methods) already produced an error for that object, the schema-level validator is skipped entirely (`src/marshmallow/schema.py:1190`).\n\nIf you want it to run regardless, pass `skip_on_field_errors=False`:\n\n```python\n@validates_schema(skip_on_field_errors=False)\ndef validate_something(self, data, **kwargs):\n    ...\n```\n\nNote that in that case fields which failed validation may be missing from `data`, so you'll need to guard accordingly.",
+  "cited_lines": [
+    {
+      "file": "src/marshmallow/schema.py",
+      "start": 1190,
+      "end": 1190
+    }
+  ],
+  "panel": {
+    "searched_for": [
+      "skip_on_field_errors"
+    ],
+    "read": [
+      {
+        "file": "src/marshmallow/decorators.py",
+        "lines": [
+          "85-129"
+        ]
+      },
+      {
+        "file": "src/marshmallow/schema.py",
+        "lines": [
+          "1160-1199"
+        ]
+      }
+    ],
+    "not_explored": [
+      {
+        "name": "Schema._run_validator",
+        "file": "src/marshmallow/schema.py",
+        "start": 787,
+        "end": 792,
+        "cue": "Documents that schema validators are skipped by default after field errors (including missing required fields), how `skip_on_field_errors=False` changes that, and that your code must then handle missing keys."
+      },
+      {
+        "name": "Schema._do_load",
+        "file": "src/marshmallow/schema.py",
+        "start": 874,
+        "end": 889,
+        "cue": "Shows the load sequence: any stored error sets `field_errors`, which is passed to both schema validator passes, while a `@pre_load` error bypasses schema validation entirely."
+      },
+      {
+        "name": "Nested._load",
+        "file": "src/marshmallow/fields.py",
+        "start": 630,
+        "end": 635,
+        "cue": "Shows the `field_errors` logic in `_do_load`, plus how a nested schema's errors and partial valid data are passed up to the parent."
+      }
+    ]
+  }
+}

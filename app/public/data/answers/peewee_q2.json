@@ -1,0 +1,79 @@
+{
+  "id": "peewee_q2",
+  "repo": "peewee",
+  "prompt": "Does user.save() write only the fields I changed?",
+  "terms": [
+    {
+      "term": "save()",
+      "text": "Writes one model instance to its table, as a new row or as a change to an existing row.",
+      "match": "save()"
+    },
+    {
+      "term": "Field",
+      "text": "One column of the model's table, such as username or email.",
+      "match": "fields"
+    }
+  ],
+  "answer_markdown": "No — by default `save()` writes **all fields**, not just the changed ones.\n\nLooking at `peewee.py:7983-7996`:\n\n- `save()` starts with `field_dict = self.__data__.copy()` — all fields.\n- It only narrows this down in two cases:\n  1. **`only=<list>`** passed explicitly — e.g. `user.save(only=[User.email])` writes just those fields.\n  2. **`Meta.only_save_dirty = True`** is set on the model — then it prunes to `self.dirty_fields` (fields actually changed since load/last save) automatically.\n\nSo for a normal model, every call to `save()` does an `UPDATE` with every field's current value, regardless of what you changed. If you want partial/dirty-only updates, either:\n- set `only_save_dirty = True` in the model's `Meta`, or\n- pass `only=[...]` explicitly each time.",
+  "cited_lines": [
+    {
+      "file": "peewee.py",
+      "start": 7983,
+      "end": 7996
+    }
+  ],
+  "panel": {
+    "searched_for": [
+      "def save\\(self"
+    ],
+    "read": [
+      {
+        "file": "examples/blog/app.py",
+        "lines": [
+          "83"
+        ]
+      },
+      {
+        "file": "peewee-stubs/__init__.pyi",
+        "lines": [
+          "1935"
+        ]
+      },
+      {
+        "file": "peewee.py",
+        "lines": [
+          "7983-8042"
+        ]
+      },
+      {
+        "file": "playhouse/signals.py",
+        "lines": [
+          "67"
+        ]
+      }
+    ],
+    "not_explored": [
+      {
+        "name": "Updating a model instance",
+        "file": "docs/peewee/writing.rst",
+        "start": 300,
+        "end": 307,
+        "cue": "The docs state that save() re-saves all fields by default, and that only_save_dirty = True in Meta or save(only=[...]) limits the UPDATE to chosen fields."
+      },
+      {
+        "name": "FieldAccessor",
+        "file": "peewee.py",
+        "start": 5507,
+        "end": 5509,
+        "cue": "Shows Model.is_dirty, which returns whether any dirty fields are tracked, hinting at how change tracking works, but not how save() uses it."
+      },
+      {
+        "name": "Model.bulk_update",
+        "file": "peewee.py",
+        "start": 7866,
+        "end": 7877,
+        "cue": "Covers alternatives to save(): bulk_update writes only the fields you list, Model.update builds a query, and asave simply runs save in a thread with the same force_insert and only arguments."
+      }
+    ]
+  }
+}

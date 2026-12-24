@@ -1,0 +1,406 @@
+{
+  "id": "peewee_q4",
+  "repo": "peewee",
+  "prompt": "Does `user.delete_instance()` also delete the user's tweets?",
+  "terms": [
+    {
+      "term": "delete_instance()",
+      "text": "Deletes the row of one model instance from its table.",
+      "match": "delete_instance()"
+    },
+    {
+      "term": "User and Tweet",
+      "text": "Example models. Each tweet has a foreign key, a column that points to the user who wrote it.",
+      "match": "tweets"
+    }
+  ],
+  "answer_markdown": "No — not by default. `delete_instance()` only deletes the row for that model (`peewee.py:8076`). To also delete related rows like tweets, you need `recursive=True`:\n\n```python\nuser.delete_instance(recursive=True)\n```\n\nWith `recursive=True`, peewee walks the foreign-key dependencies (`self.dependencies(...)`) and for each related model:\n- if the FK is nullable and `delete_nullable=False` (the default), it sets the FK to `NULL` instead of deleting\n- otherwise it deletes the related rows (e.g., `Tweet.delete().where(tweet.user == user)`)\n\nSo for a typical `Tweet.user` non-null foreign key to `User`, `user.delete_instance(recursive=True)` will delete that user's tweets too. If `Tweet.user` is nullable, you'd also need `delete_nullable=True` to delete them instead of just nulling the FK.",
+  "cited_lines": [
+    {
+      "file": "peewee.py",
+      "start": 8076,
+      "end": 8076
+    }
+  ],
+  "panel": {
+    "searched_for": [
+      "class User|class Tweet",
+      "def delete_instance"
+    ],
+    "read": [
+      {
+        "file": "README.rst",
+        "lines": [
+          "74",
+          "77",
+          "158",
+          "161"
+        ]
+      },
+      {
+        "file": "docs/peewee/api.rst",
+        "lines": [
+          "99",
+          "1450",
+          "1595",
+          "1746",
+          "2407",
+          "4084",
+          "4087",
+          "4153",
+          "4156",
+          "4429",
+          "6529"
+        ]
+      },
+      {
+        "file": "docs/peewee/asyncio.rst",
+        "lines": [
+          "51",
+          "519",
+          "652",
+          "993",
+          "996"
+        ]
+      },
+      {
+        "file": "docs/peewee/database.rst",
+        "lines": [
+          "69",
+          "128",
+          "179",
+          "302",
+          "305"
+        ]
+      },
+      {
+        "file": "docs/peewee/db_tools.rst",
+        "lines": [
+          "684",
+          "724",
+          "789",
+          "868",
+          "895",
+          "1404",
+          "1410"
+        ]
+      },
+      {
+        "file": "docs/peewee/example.rst",
+        "lines": [
+          "83",
+          "189",
+          "199"
+        ]
+      },
+      {
+        "file": "docs/peewee/framework_integration.rst",
+        "lines": [
+          "126",
+          "252",
+          "295",
+          "349"
+        ]
+      },
+      {
+        "file": "docs/peewee/models.rst",
+        "lines": [
+          "40",
+          "43",
+          "85",
+          "140",
+          "323",
+          "374",
+          "1063",
+          "1080",
+          "1102",
+          "1273",
+          "1398",
+          "1402",
+          "1410",
+          "1419",
+          "1423"
+        ]
+      },
+      {
+        "file": "docs/peewee/orm_utils.rst",
+        "lines": [
+          "141",
+          "174",
+          "343",
+          "1287",
+          "1290",
+          "1312"
+        ]
+      },
+      {
+        "file": "docs/peewee/query_operators.rst",
+        "lines": [
+          "223"
+        ]
+      },
+      {
+        "file": "docs/peewee/querying.rst",
+        "lines": [
+          "23",
+          "26"
+        ]
+      },
+      {
+        "file": "docs/peewee/quickstart.rst",
+        "lines": [
+          "31",
+          "34"
+        ]
+      },
+      {
+        "file": "docs/peewee/recipes.rst",
+        "lines": [
+          "22",
+          "25",
+          "94"
+        ]
+      },
+      {
+        "file": "docs/peewee/relationships.rst",
+        "lines": [
+          "28",
+          "31",
+          "142"
+        ]
+      },
+      {
+        "file": "docs/peewee/writing.rst",
+        "lines": [
+          "22",
+          "25",
+          "428",
+          "452",
+          "521"
+        ]
+      },
+      {
+        "file": "examples/fastapi_example.py",
+        "lines": [
+          "10"
+        ]
+      },
+      {
+        "file": "examples/twitter/app.py",
+        "lines": [
+          "27"
+        ]
+      },
+      {
+        "file": "examples/twitter/migrations/0001_initial.py",
+        "lines": [
+          "5"
+        ]
+      },
+      {
+        "file": "peewee-stubs/__init__.pyi",
+        "lines": [
+          "1942-1972"
+        ]
+      },
+      {
+        "file": "peewee.py",
+        "lines": [
+          "8067-8097"
+        ]
+      },
+      {
+        "file": "playhouse/flask_utils.py",
+        "lines": [
+          "119"
+        ]
+      },
+      {
+        "file": "playhouse/signals.py",
+        "lines": [
+          "75-79"
+        ]
+      },
+      {
+        "file": "tests/apsw_ext.py",
+        "lines": [
+          "14"
+        ]
+      },
+      {
+        "file": "tests/base_models.py",
+        "lines": [
+          "46",
+          "58"
+        ]
+      },
+      {
+        "file": "tests/dataset.py",
+        "lines": [
+          "22"
+        ]
+      },
+      {
+        "file": "tests/db_tests.py",
+        "lines": [
+          "1061",
+          "1082",
+          "1085"
+        ]
+      },
+      {
+        "file": "tests/fields.py",
+        "lines": [
+          "1904",
+          "1940"
+        ]
+      },
+      {
+        "file": "tests/flask_utils.py",
+        "lines": [
+          "17"
+        ]
+      },
+      {
+        "file": "tests/manytomany.py",
+        "lines": [
+          "17",
+          "457"
+        ]
+      },
+      {
+        "file": "tests/migrations.py",
+        "lines": [
+          "51"
+        ]
+      },
+      {
+        "file": "tests/model_sql.py",
+        "lines": [
+          "806",
+          "808",
+          "1048",
+          "1081",
+          "1086",
+          "1125",
+          "1130",
+          "1344",
+          "1346",
+          "2192",
+          "2196",
+          "2202",
+          "2204",
+          "2220"
+        ]
+      },
+      {
+        "file": "tests/models.py",
+        "lines": [
+          "4278",
+          "7118-7119",
+          "7260",
+          "7522",
+          "7524",
+          "7550",
+          "7552",
+          "7611",
+          "7613",
+          "7651"
+        ]
+      },
+      {
+        "file": "tests/pwasyncio.py",
+        "lines": [
+          "44",
+          "47"
+        ]
+      },
+      {
+        "file": "tests/pwasyncio_stress.py",
+        "lines": [
+          "23"
+        ]
+      },
+      {
+        "file": "tests/pwiz_integration.py",
+        "lines": [
+          "18",
+          "84",
+          "117"
+        ]
+      },
+      {
+        "file": "tests/pydantic_utils.py",
+        "lines": [
+          "20",
+          "38",
+          "462",
+          "494",
+          "541",
+          "544"
+        ]
+      },
+      {
+        "file": "tests/schema.py",
+        "lines": [
+          "132",
+          "136",
+          "190",
+          "192",
+          "897"
+        ]
+      },
+      {
+        "file": "tests/shortcuts.py",
+        "lines": [
+          "18",
+          "28",
+          "35"
+        ]
+      },
+      {
+        "file": "tests/sqliteq.py",
+        "lines": [
+          "28"
+        ]
+      },
+      {
+        "file": "tests/with_related_tests.py",
+        "lines": [
+          "14",
+          "18"
+        ]
+      },
+      {
+        "file": "typecheck/check_stub.py",
+        "lines": [
+          "27",
+          "33"
+        ]
+      }
+    ],
+    "not_explored": [
+      {
+        "name": "Deleting Records",
+        "file": "docs/peewee/writing.rst",
+        "start": 589,
+        "end": 602,
+        "cue": "Explains that delete_instance() alone does not delete dependent tweets, that recursive=True deletes dependents by querying them first rather than using ON DELETE CASCADE, and that it should be wrapped in a transaction."
+      },
+      {
+        "name": "Models without a primary key",
+        "file": "docs/peewee/models.rst",
+        "start": 1299,
+        "end": 1302,
+        "cue": "Notes that delete_instance() deletes nothing on a model with no primary key, an edge case where the user's own row and its tweets would not be removed."
+      },
+      {
+        "name": "ForeignKeyField.foreign_key_constraint",
+        "file": "peewee.py",
+        "start": 6701,
+        "end": 6702,
+        "cue": "Shows ForeignKeyField's on_delete option that emits ON DELETE in the FK constraint, which is how the database itself can cascade deletes to tweets."
+      }
+    ]
+  }
+}

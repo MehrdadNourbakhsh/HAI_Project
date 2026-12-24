@@ -1,0 +1,61 @@
+{
+  "id": "marshmallow_q2",
+  "repo": "marshmallow",
+  "prompt": "When I dump a `fields.Decimal()` price, does it come out as a number in the JSON?",
+  "terms": [
+    {
+      "term": "dump()",
+      "text": "Turns a Python object into simple data such as a dict for JSON, using the schema's fields.",
+      "match": "dump"
+    },
+    {
+      "term": "fields.Decimal()",
+      "text": "A schema field for exact decimal numbers, such as prices, using Python's decimal.Decimal.",
+      "match": "fields.Decimal()"
+    }
+  ],
+  "answer_markdown": "By default, no — `dump()` gives you a Python `decimal.Decimal` object, not a JSON number.\n\nTwo gotchas:\n1. `schema.dump()` just produces a dict with a `Decimal` in it; it's still Python data, not JSON text. If you then call `json.dumps()` on that dict, the stdlib `json` module can't encode `Decimal` and will raise `TypeError`.\n2. Even with a JSON lib that does support `Decimal` (e.g. `simplejson`), it'll typically render it as a bare number literal in the JSON text — so numerically yes, but you lose the type distinction most people mean by \"comes out as a number\" vs string.\n\nTo force it into a plain JSON number cleanly, use a serializer that supports `Decimal` (like `simplejson.dumps(data, use_decimal=True)`), or if you want a string instead, pass `as_string=True` to the field. The field's docstring (src/marshmallow/fields.py:1066-1082) spells this out explicitly.",
+  "cited_lines": [
+    {
+      "file": "src/marshmallow/fields.py",
+      "start": 1066,
+      "end": 1082
+    }
+  ],
+  "panel": {
+    "searched_for": [
+      "class Decimal"
+    ],
+    "read": [
+      {
+        "file": "src/marshmallow/fields.py",
+        "lines": [
+          "1061-1121"
+        ]
+      }
+    ],
+    "not_explored": [
+      {
+        "name": "Schema.dumps",
+        "file": "src/marshmallow/schema.py",
+        "start": 581,
+        "end": 581,
+        "cue": "`Schema.dumps` passes the `dump()` result and any extra arguments to `opts.render_module.dumps`, so that encoder decides whether a `Decimal` becomes JSON or fails."
+      },
+      {
+        "name": "Nested._serialize",
+        "file": "src/marshmallow/fields.py",
+        "start": 611,
+        "end": 618,
+        "cue": "`Nested` uses the inner schema's `dump` rather than `dumps`, so JSON encoding happens only in the `Schema.dumps` call shown here, through its `render_module`."
+      },
+      {
+        "name": "Number._serialize",
+        "file": "src/marshmallow/fields.py",
+        "start": 988,
+        "end": 989,
+        "cue": "Number fields return a string when `as_string=True` and otherwise their `num_type` value (`None` stays `None`), and missing values are either given `dump_default` or left out of the output."
+      }
+    ]
+  }
+}
